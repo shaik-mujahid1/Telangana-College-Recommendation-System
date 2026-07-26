@@ -8,9 +8,59 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🎓 Telangana College Recommendation System")
-st.write("Based on TG EAPCET 2025 First Phase Last Rank Data")
+st.markdown("""
+<style>
 
+.main-title{
+background:linear-gradient(90deg,#2563eb,#7c3aed);
+padding:25px;
+border-radius:15px;
+text-align:center;
+color:white;
+margin-bottom:20px;
+box-shadow:0px 5px 15px rgba(0,0,0,0.25);
+}
+
+.subtitle{
+text-align:center;
+font-size:18px;
+color:#d1d5db;
+margin-top:-10px;
+margin-bottom:20px;
+}
+
+.stButton>button{
+background:#2563eb;
+color:white;
+border-radius:10px;
+height:50px;
+width:100%;
+font-size:18px;
+font-weight:bold;
+border:none;
+}
+
+.stButton>button:hover{
+background:#1d4ed8;
+color:white;
+}
+
+div[data-testid="stMetric"]{
+background:#111827;
+padding:15px;
+border-radius:12px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+</style>
+""",unsafe_allow_html=True)
+
+st.markdown("""
+<div class="main-title">
+<h1>🎓 Telangana College Recommendation System</h1>
+<h4>Find the Best Engineering College Based on Your TG EAPCET Rank</h4>
+</div>
+""",unsafe_allow_html=True)
 # ---------------- LOAD DATA ----------------
 @st.cache_data
 def load_data():
@@ -20,7 +70,7 @@ def load_data():
     )
 
     # Clean column names
-    df.columns = (
+    df.columns = (  
         df.columns
         .str.strip()
         .str.replace(" ", "_")
@@ -69,9 +119,19 @@ df = load_data()
 
 st.success("✅ Dataset Loaded Successfully")
 
+col1,col2,col3=st.columns(3)
+
+with col1:
+    st.metric("🏫 Total Colleges",len(df))
+
+with col2:
+    st.metric("📚 Branches",df["Branch_Name"].nunique())
+
+with col3:
+    st.metric("📍 Districts",df["District"].nunique())  
 # ---------------- USER INPUT ----------------
 
-st.header("Enter Your Details")
+st.markdown("## 📝 Enter Your Details")
 
 col1, col2 = st.columns(2)
 
@@ -120,7 +180,7 @@ def chance_level(closing_rank, student_rank):
         return "⚠️ Moderate"
 
 
-if st.button("🔍 Get Recommendations"):
+if st.button("🚀 Find Best Colleges"):
 
     column = f"{category}_{gender}"
 
@@ -185,10 +245,17 @@ if st.button("🔍 Get Recommendations"):
 # ---------------- FOOTER ----------------
 
 st.markdown("---")
-st.markdown(
-    """
-    ### 🎓 Telangana College Recommendation System
 
-    Developed using **Python, Pandas and Streamlit**
-    """
-)
+st.markdown("""
+<center>
+
+### 🎓 Telangana College Recommendation System
+
+Developed by **Shaik Mujahid**
+
+B.Tech CSE (AIML)
+
+Lords Institute of Engineering & Technology
+
+</center>
+""",unsafe_allow_html=True)

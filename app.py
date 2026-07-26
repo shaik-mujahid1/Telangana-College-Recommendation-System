@@ -180,7 +180,18 @@ def chance_level(closing_rank, student_rank):
         return "⚠️ Moderate"
 
 
-if st.button("🚀 Find Best Colleges"):
+col_btn1, col_btn2 = st.columns(2)
+
+with col_btn1:
+    search_clicked = st.button("🔍 Get Recommendations", use_container_width=True)
+
+with col_btn2:
+    reset_clicked = st.button("🔄 Reset", use_container_width=True)
+
+if reset_clicked:
+    st.rerun()
+
+if search_clicked:
 
     column = f"{category}_{gender}"
 

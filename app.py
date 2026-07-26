@@ -1,147 +1,174 @@
 import streamlit as st
 import pandas as pd
+import time
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
     page_title="Telangana College Recommendation System",
     page_icon="🎓",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# ---------------- CUSTOM CSS FOR ADVANCED UI/UX ----------------
+# ---------------- GLOBAL STYLES ----------------
 st.markdown("""
 <style>
-    /* Global Styles */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
-    
-    html, body, [class*="css"] {
-        font-family: 'Inter', sans-serif;
-    }
 
-    /* Hero Banner Styling */
-    .hero-container {
-        background: linear-gradient(135deg, rgba(37, 99, 235, 0.9) 0%, rgba(124, 58, 237, 0.9) 100%),
-                    url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200&auto=format&fit=crop');
-        background-size: cover;
-        background-position: center;
-        padding: 40px 20px;
-        border-radius: 20px;
-        text-align: center;
-        color: white;
-        margin-bottom: 30px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 
-    .hero-title {
-        font-size: 2.5rem !important;
-        font-weight: 700 !important;
-        margin-bottom: 8px !important;
-        color: #FFFFFF !important;
-        letter-spacing: -0.5px;
-    }
+html, body, [class*="css"]  {
+    font-family: 'Poppins', sans-serif;
+}
 
-    .hero-subtitle {
-        font-size: 1.1rem;
-        opacity: 0.9;
-        font-weight: 300;
-        max-width: 600px;
-        margin: 0 auto;
-    }
+/* Hide default streamlit chrome for a cleaner look */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
 
-    /* Metric Cards Redesign */
-    div[data-testid="stMetric"] {
-        background: rgba(17, 24, 39, 0.7);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 20px;
-        border-radius: 16px;
-        backdrop-filter: blur(10px);
-        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-        transition: transform 0.2s ease, border-color 0.2s ease;
-    }
+/* ---------- Hero header ---------- */
+.main-title{
+    background: linear-gradient(120deg, #2563eb 0%, #7c3aed 50%, #db2777 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 8s ease infinite;
+    padding: 34px 25px;
+    border-radius: 20px;
+    text-align: center;
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(124, 58, 237, 0.35);
+}
 
-    div[data-testid="stMetric"]:hover {
-        transform: translateY(-2px);
-        border-color: rgba(37, 99, 235, 0.5);
-    }
+@keyframes gradientShift {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
 
-    div[data-testid="stMetricLabel"] {
-        color: #9CA3AF !important;
-        font-size: 0.9rem !important;
-        font-weight: 600;
-    }
+.main-title h1{
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+}
 
-    div[data-testid="stMetricValue"] {
-        color: #60A5FA !important;
-        font-weight: 700 !important;
-    }
+.main-title h4{
+    font-weight: 400;
+    opacity: 0.92;
+    margin: 0;
+}
 
-    /* Custom Input Panel Cards */
-    .input-card {
-        background: rgba(17, 24, 39, 0.5);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: 16px;
-        padding: 24px;
-        margin-bottom: 20px;
-    }
+.subtitle{
+    text-align: center;
+    font-size: 15px;
+    color: #9ca3af;
+    margin-top: -18px;
+    margin-bottom: 22px;
+}
 
-    /* Button Enhancements */
-    .stButton > button {
-        border-radius: 12px !important;
-        height: 48px !important;
-        font-size: 16px !important;
-        font-weight: 600 !important;
-        transition: all 0.3s ease !important;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3) !important;
-    }
+/* ---------- Section headers ---------- */
+.section-header{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 6px 0 14px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgba(124, 58, 237, 0.25);
+}
 
-    /* Primary Action Button */
-    .stButton > button[kind="primary"], div.row-widget.stButton > button:first-child {
-        background: linear-gradient(90deg, #2563EB 0%, #3B82F6 100%) !important;
-        color: white !important;
-        border: none !important;
-    }
+/* ---------- Cards ---------- */
+.custom-card{
+    background: #111827;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 22px 22px 8px 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
 
-    .stButton > button:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4) !important;
-    }
+/* ---------- Metrics ---------- */
+div[data-testid="stMetric"]{
+    background: linear-gradient(145deg, #111827, #1f2937);
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.05);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    transition: transform 0.2s ease;
+}
 
-    /* Creator Profile Card */
-    .creator-card {
-        background: linear-gradient(180deg, rgba(31, 41, 55, 0.4) 0%, rgba(17, 24, 39, 0.8) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 16px;
-        padding: 24px;
-        text-align: center;
-        margin-top: 40px;
-    }
+div[data-testid="stMetric"]:hover{
+    transform: translateY(-3px);
+}
 
-    .creator-badge {
-        background: rgba(37, 99, 235, 0.15);
-        color: #60A5FA;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.85rem;
-        font-weight: 600;
-        display: inline-block;
-        margin-bottom: 8px;
-    }
+/* ---------- Buttons ---------- */
+.stButton>button{
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white;
+    border-radius: 12px;
+    height: 52px;
+    width: 100%;
+    font-size: 17px;
+    font-weight: 600;
+    border: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
 
-    /* Sidebar Styling */
-    section[data-testid="stSidebar"] {
-        background-color: #0F172A !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.05);
-    }
+.stButton>button:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.45);
+    color: white;
+}
+
+/* ---------- Badges for chance level (visual only) ---------- */
+.badge{
+    display:inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ---------- Divider ---------- */
+.soft-divider{
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    margin: 28px 0;
+    border: none;
+}
+
+/* ---------- Footer ---------- */
+.footer-card{
+    background: linear-gradient(145deg, #111827, #1f2937);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    margin-top: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+.footer-card h3{
+    margin-bottom: 4px;
+}
+
+.footer-card p{
+    color: #9ca3af;
+    margin: 2px 0;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- HERO HEADER ----------------
+# ---------------- HERO ----------------
 st.markdown("""
-<div class="hero-container">
-    <div class="hero-title">🎓 Telangana College Recommender</div>
-    <div class="hero-subtitle">Discover your top engineering college options based on official TG EAPCET cutoffs</div>
+<div class="main-title">
+<h1>🎓 Telangana College Recommendation System</h1>
+<h4>Find the Best Engineering College Based on Your TG EAPCET Rank</h4>
 </div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="subtitle">📊 Powered by TG EAPCET 2025 First Phase Seat Allotment Data</div>
 """, unsafe_allow_html=True)
 
 # ---------------- LOAD DATA ----------------
@@ -197,158 +224,208 @@ def load_data():
 
     return df
 
-df = load_data()
 
-# ---------------- METRICS ROW ----------------
+with st.spinner("Loading dataset..."):
+    df = load_data()
+
+st.success("✅ Dataset Loaded Successfully")
+
+# ---------------- SIDEBAR ----------------
+with st.sidebar:
+    st.markdown("### ℹ️ About")
+    st.write(
+        "This tool helps TG EAPCET candidates shortlist engineering "
+        "colleges based on last year's closing ranks, category, gender, "
+        "branch and district preferences."
+    )
+    st.markdown("---")
+    st.markdown("### 🧭 How to use")
+    st.markdown(
+        "1. Enter your **TG EAPCET rank**\n"
+        "2. Pick your **category** and **gender**\n"
+        "3. Choose a **branch** and (optionally) a **district**\n"
+        "4. Click **Get Recommendations**"
+    )
+    st.markdown("---")
+    st.markdown("### 🔥 Chance Legend")
+    st.markdown("🔥 **Very High** — rank very close to closing rank")
+    st.markdown("✅ **High** — good probability")
+    st.markdown("⚠️ **Moderate** — worth trying as a backup")
+
+# ---------------- METRICS ----------------
+st.markdown('<div class="section-header">📈 Dataset Overview</div>', unsafe_allow_html=True)
+
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.metric("🏫 Total Colleges", f"{len(df):,}")
+    st.metric("🏫 Total Colleges", len(df))
 
 with col2:
-    st.metric("📚 Specialization Branches", f"{df['Branch_Name'].nunique():,}")
+    st.metric("📚 Branches", df["Branch_Name"].nunique())
 
 with col3:
-    st.metric("📍 Districts Covered", f"{df['District'].nunique():,}")  
+    st.metric("📍 Districts", df["District"].nunique())
 
-st.markdown("<br>", unsafe_allow_html=True)
+st.markdown('<hr class="soft-divider">', unsafe_allow_html=True)
 
-# ---------------- USER INPUT SIDEBAR UI ----------------
-st.sidebar.markdown("### 🎛️ Filter Criteria")
-st.sidebar.markdown("Configure your rank details below to discover matches.")
+# ---------------- USER INPUT ----------------
+st.markdown('<div class="section-header">📝 Enter Your Details</div>', unsafe_allow_html=True)
 
-with st.sidebar:
-    rank = st.number_input(
-        "TG EAPCET Rank",
-        min_value=1,
-        value=1,
-        help="Enter your official TG EAPCET entrance rank"
-    )
+with st.container():
+    st.markdown('<div class="custom-card">', unsafe_allow_html=True)
 
-    category = st.selectbox(
-        "Reservation Category",
-        ["OC", "BC_A", "BC_B", "BC_C", "BC_D", "BC_E", "SC", "ST", "EWS"]
-    )
+    col1, col2 = st.columns(2)
 
-    gender = st.selectbox(
-        "Gender Target",
-        ["BOYS", "GIRLS"]
-    )
+    with col1:
+        rank = st.number_input(
+            "TG EAPCET Rank",
+            min_value=1,
+            value=1,
+            help="Enter your TG EAPCET rank as shown on your rank card."
+        )
 
-    st.markdown("---")
+        category = st.selectbox(
+            "Category",
+            ["OC", "BC_A", "BC_B", "BC_C", "BC_D", "BC_E", "SC", "ST", "EWS"],
+            help="Select the reservation category applicable to you."
+        )
 
-    branch = st.selectbox(
-        "Preferred Branch",
-        sorted(df["Branch_Name"].dropna().unique())
-    )
+        gender = st.selectbox(
+            "Gender",
+            ["BOYS", "GIRLS"]
+        )
 
-    district = st.selectbox(
-        "District Preference",
-        ["All"] + sorted(df["District"].dropna().unique())
-    )
+    with col2:
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    
-    col_btn1, col_btn2 = st.columns(2)
-    with col_btn1:
-        search_clicked = st.button("🔍 Search", use_container_width=True, type="primary")
-    with col_btn2:
-        reset_clicked = st.button("🔄 Reset", use_container_width=True)
+        branch = st.selectbox(
+            "Branch",
+            sorted(df["Branch_Name"].dropna().unique()),
+            help="Choose the engineering branch you're interested in."
+        )
+
+        district = st.selectbox(
+            "District",
+            ["All"] + sorted(df["District"].dropna().unique()),
+            help="Filter colleges by district, or choose 'All' to see every district."
+        )
+
+    st.markdown('</div>', unsafe_allow_html=True)
+
+# ---------------- RECOMMENDATION ----------------
+
+def chance_level(closing_rank, student_rank):
+
+    diff = closing_rank - student_rank
+
+    if diff <= 500:
+        return "🔥 Very High"
+
+    elif diff <= 1500:
+        return "✅ High"
+
+    else:
+        return "⚠️ Moderate"
+
+
+col_btn1, col_btn2 = st.columns(2)
+
+with col_btn1:
+    search_clicked = st.button("🔍 Get Recommendations", use_container_width=True)
+
+with col_btn2:
+    reset_clicked = st.button("🔄 Reset", use_container_width=True)
 
 if reset_clicked:
     st.rerun()
 
-# ---------------- RECOMMENDATION LOGIC & UI ----------------
+if search_clicked:
 
-def chance_level(closing_rank, student_rank):
-    diff = closing_rank - student_rank
-    if diff <= 500:
-        return "🔥 Very High"
-    elif diff <= 1500:
-        return "✅ High"
-    else:
-        return "⚠️ Moderate"
-
-if search_clicked:  
     column = f"{category}_{gender}"
 
     if column not in df.columns:
-        st.error("❌ Selected Category/Gender combination is unavailable in the records.")
+        st.error("Selected Category/Gender not available.")
         st.stop()
 
-    result = df[df["Branch_Name"] == branch].copy()
+    with st.spinner("🔎 Finding the best colleges for you..."):
+        time.sleep(0.4)
 
-    if district != "All":
-        result = result[result["District"] == district]
+        result = df[df["Branch_Name"] == branch].copy()
 
-    result = result[
-        (result[column] >= rank) &
-        (result[column] <= rank + 2500)
-    ].copy()
+        if district != "All":
+            result = result[result["District"] == district]
 
-    st.markdown("### 🎯 Recommended Colleges")
+        result = result[
+            (result[column] >= rank) &
+            (result[column] <= rank + 2500)
+        ].copy()
 
     if result.empty:
-        st.info("💡 No matching colleges found within a close range (+2500 ranks) of your inputs. Try broadening your district selection or branch preferences.")
+
+        st.warning("😕 No colleges found. Try widening your search (different branch or district).")
+
     else:
+
         result = result.sort_values(column)
+
         result["Difference"] = result[column] - rank
+
         result["Chance"] = result[column].apply(
             lambda x: chance_level(x, rank)
         )
 
-        st.success(f"🎉 **{len(result)} Eligible Colleges Found** within your score range!")
+        st.markdown('<hr class="soft-divider">', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">🎯 Your Recommendations</div>', unsafe_allow_html=True)
 
-        # Dynamic Data Table UI
-        formatted_df = result[
-            [
-                "Institute_Name",
-                "District",
-                "Place",
-                "Branch_Name",
-                column,
-                "Difference",
-                "Chance"
-            ]
-        ].rename(
-            columns={
-                column: "Closing Rank",
-                "Institute_Name": "College Name",
-                "Branch_Name": "Branch"
-            }
-        )
+        st.success(f"✅ {len(result)} Colleges Found")
+
+        m1, m2, m3 = st.columns(3)
+        with m1:
+            st.metric("🥇 Best Match", result.iloc[0]["Institute_Name"][:22] + "…"
+                       if len(result.iloc[0]["Institute_Name"]) > 22 else result.iloc[0]["Institute_Name"])
+        with m2:
+            st.metric("🔥 Very High Chance", int((result["Chance"] == "🔥 Very High").sum()))
+        with m3:
+            st.metric("✅ High Chance", int((result["Chance"] == "✅ High").sum()))
 
         st.dataframe(
-            formatted_df,
+            result[
+                [
+                    "Institute_Name",
+                    "District",
+                    "Place",
+                    "Branch_Name",
+                    column,
+                    "Difference",
+                    "Chance"
+                ]
+            ].rename(
+                columns={
+                    column: "Closing Rank"
+                }
+            ),
             use_container_width=True,
-            hide_index=True,
-            column_config={
-                "Closing Rank": st.column_config.NumberColumn(format="%d"),
-                "Difference": st.column_config.NumberColumn(format="+%d"),
-                "Chance": st.column_config.TextColumn(help="Admission likelihood indicator")
-            }
+            hide_index=True
         )
 
         csv = result.to_csv(index=False).encode("utf-8")
 
         st.download_button(
-            "📥 Download Recommendations CSV",
+            "📥 Download Results",
             csv,
             "college_recommendations.csv",
             "text/csv",
-            use_container_width=False
+            use_container_width=True
         )
 
-else:
-    # Default State Context Callout
-    st.info("👈 Please set your rank and preferences in the sidebar and click **Search** to view eligible colleges.")
+# ---------------- FOOTER ----------------
 
-# ---------------- FOOTER & CREATOR PROFILE ----------------
+st.markdown('<hr class="soft-divider">', unsafe_allow_html=True)
+
 st.markdown("""
-<div class="creator-card">
-    <div class="creator-badge">DEVELOPER PROFILE</div>
-    <h3 style="margin: 4px 0; color: white;">Shaik Mujahid</h3>
-    <p style="color: #9CA3AF; margin-bottom: 12px; font-size: 0.95rem;">B.Tech CSE (AIML) &bull; Lords Institute of Engineering & Technology</p>
-    <p style="color: #6B7280; font-size: 0.85rem; margin: 0;">Telangana College Recommendation System &copy; 2026</p>
+<div class="footer-card">
+<h3>🎓 Telangana College Recommendation System</h3>
+<p>Developed by <b>Shaik Mujahid</b></p>
+<p>B.Tech CSE (AIML)</p>
+<p>Lords Institute of Engineering &amp; Technology</p>
 </div>
 """, unsafe_allow_html=True)

@@ -1,6 +1,14 @@
 import streamlit as st
 import pandas as pd
 import time
+import joblib
+
+# @st.cache_resource
+# def load_model():
+#     return joblib.load("college_model.pkl")
+
+# model = load_model()
+
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
@@ -227,8 +235,8 @@ def load_data():
 
 with st.spinner("Loading dataset..."):
     df = load_data()
-
-st.success("✅ Dataset Loaded Successfully")
+        
+    # ---------------- LOAD ML MODEL ----------------
 
 # ---------------- SIDEBAR ----------------
 with st.sidebar:
@@ -341,6 +349,10 @@ if reset_clicked:
 if search_clicked:
 
     column = f"{category}_{gender}"
+    
+    # ---------------- MACHINE LEARNING PREDICTION ----------------
+
+# Find the first matching college for the selected branch
 
     if column not in df.columns:
         st.error("Selected Category/Gender not available.")
